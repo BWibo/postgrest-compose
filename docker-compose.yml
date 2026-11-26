@@ -33,7 +33,10 @@ services:
       ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL not set}"
     volumes:
       - caddy_data:/data
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      # Mount the directory, not the file: git pull swaps the Caddyfile for a new
+      # inode, which a single-file bind mount never sees (reload would load the
+      # stale file).
+      - ./caddy:/etc/caddy:ro
 
   # Postgrest -----------------------------------------------------------------
   postgrest:
